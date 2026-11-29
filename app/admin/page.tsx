@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { CheckCircle2, Trash2, ShieldAlert, Store, Users, Package, MessageCircle } from "lucide-react";
+import Greeting from "@/components/Greeting";
 
 const ADMIN_EMAIL = "sampsonantwi96@gmail.com"; 
 
@@ -9,8 +10,9 @@ export default async function AdminPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
+  // If not logged in or not the admin, send to admin login
   if (!user || user.email !== ADMIN_EMAIL) {
-    redirect("/protected"); 
+    redirect("/auth/login"); 
   }
 
   // 1. Fetch students who are NOT verified
@@ -19,15 +21,15 @@ export default async function AdminPage() {
     .select("*")
     .eq("is_verified", false);
 
-  // 2. Fetch scam reports
+  // 2. Fetch scam reports (Fixed the syntax here)
   const { data: reports } = await supabase
     .from("reports")
-    .select(`*, products ( title, id )`);
+    .select("*, products ( title, id )");
 
   // 3. Fetch seller upgrade requests
   const { data: sellerRequests } = await supabase
     .from("seller_requests")
-    .select(`*, profiles ( full_name, id )`)
+    .select("*, profiles ( full_name, id )")
     .eq("status", "pending");
 
   // 4. Fetch support messages
@@ -87,6 +89,10 @@ export default async function AdminPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors">
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-8">
+        
+        {/* GREETING ADDED HERE */}
+        <Greeting />
+
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">Admin Dashboard</h1>
         
         {/* ADMIN SUMMARY CARDS */}

@@ -5,6 +5,7 @@ import RecentlyViewed from "../../components/RecentlyViewed";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Search } from "lucide-react";
+import Greeting from "../../components/Greeting";
 
 async function ProductList({ searchParams }: { searchParams: Promise<{ q?: string, category?: string }> }) {
   const supabase = await createClient();
@@ -91,6 +92,9 @@ export default function ProtectedPage({ searchParams }: { searchParams: Promise<
     <div className="min-h-screen bg-[#f4f7fb] dark:bg-slate-950 transition-colors">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 py-8">
+        
+        {/* GREETING ADDED HERE */}
+        <Greeting />
         
         <RecentlyViewed />
 

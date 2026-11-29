@@ -44,3 +44,10 @@
 .dark .bg-\[\#e8f0fe\], .dark .bg-\[\#f4f7fb\], .dark .bg-\[\#f8fafc\] { background-color: #020617 !important; }
 .dark nav.bg-white\/80, .dark .bg-white\/80 { background-color: rgba(15, 23, 42, 0.8) !important; border-bottom-color: #1e293b !important; }
 .dark .bg-blue-300, .dark .bg-indigo-300, .dark .bg-purple-300 { background-color: rgba(30, 58, 138, 0.3) !important; }
+@keyframes bounce-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-bounce-slow {
+  animation: bounce-slow 3s infinite;
+}

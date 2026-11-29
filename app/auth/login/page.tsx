@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { User, Lock, ArrowRight, Loader2, ShoppingBag, Eye, EyeOff } from "lucide-react";
+import { User, Lock, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -29,32 +29,40 @@ export default function LoginPage() {
       setLoading(false);
     } else {
       toast.success("Welcome back!");
-      router.push("/protected");
+      
+      // If the email is the admin's email, go to the admin dashboard
+      if (email === "sampsonantwi96@gmail.com") {
+        router.push("/admin");
+      } else {
+        router.push("/protected");
+      }
+      
       router.refresh();
     }
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#e8f0fe] p-4 font-sans">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#e8f0fe] dark:bg-slate-950 p-4 font-sans transition-colors">
       
       {/* Background Decorative Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
-      <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] bg-indigo-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-2000"></div>
-      <div className="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-4000"></div>
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-300 dark:bg-blue-900/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-50 animate-blob"></div>
+      <div className="absolute top-[20%] right-[-10%] w-[30%] h-[30%] bg-indigo-300 dark:bg-indigo-900/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-50 animate-blob animation-delay-2000"></div>
+      <div className="absolute bottom-[-20%] left-[20%] w-[40%] h-[40%] bg-purple-300 dark:bg-purple-900/20 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl opacity-50 animate-blob animation-delay-4000"></div>
 
-      <div className="relative w-full max-w-md z-10">
+      {/* Login Card */}
+      <div className="relative z-10 w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-[2rem] shadow-[8px_8px_16px_#d1d9e6,-8px_-8px_16px_#ffffff] dark:shadow-[8px_8px_16px_#020617,-8px_-8px_16px_#1e293b] p-8 sm:p-10">
         
-        {/* Logo Area */}
-        <div className="flex justify-center mb-8">
-          <div className="w-28 h-28 bg-[#f0f4f8] rounded-[2rem] shadow-[8px_8px_16px_#d1d9e6,-8px_-8px_16px_#ffffff] flex items-center justify-center transform rotate-3 hover:rotate-0 transition-transform duration-300">
-            <ShoppingBag className="w-14 h-14 text-indigo-600 drop-shadow-md" />
+        {/* Logo & Header */}
+        <div className="text-center mb-8 flex flex-col items-center">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 mb-4">
+            <img 
+              src="https://bjuqolzglzzorzctwilw.supabase.co/storage/v1/object/public/product-images/1c8d7644-f24c-420d-8841-13fd69249900.png" 
+              alt="GUM Logo" 
+              className="w-full h-full object-contain drop-shadow-md"
+            />
           </div>
-        </div>
-
-        {/* Header */}
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">Welcome Back</h1>
-          <p className="text-sm tracking-[0.2em] font-medium text-slate-500 uppercase">Sign in to continue</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-1">Welcome Back</h1>
+          <p className="text-xs tracking-[0.2em] font-medium text-slate-500 dark:text-slate-400 uppercase">Sign in to continue</p>
         </div>
 
         {/* Form */}
@@ -66,12 +74,14 @@ export default function LoginPage() {
               <User className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
             </div>
             <input
+              id="email"
+              name="email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-14 pr-5 py-4 bg-[#f0f4f8] rounded-2xl border border-white/50 text-slate-900 outline-none shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] focus:shadow-[inset_1px_1px_3px_#d1d9e6,inset_-1px_-1px_3px_#ffffff] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-slate-400"
-              placeholder="Username or Email"
+              className="w-full pl-14 pr-5 py-4 bg-[#f0f4f8] dark:bg-slate-800 rounded-2xl border border-white/50 dark:border-slate-700 text-slate-900 dark:text-white outline-none shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] dark:shadow-[inset_2px_2px_5px_#020617,inset_-2px_-2px_5px_#1e293b] focus:shadow-[inset_1px_1px_3px_#d1d9e6,inset_-1px_-1px_3px_#ffffff] dark:focus:shadow-[inset_1px_1px_3px_#020617,inset_-1px_-1px_3px_#1e293b] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-slate-400"
+              placeholder="Email Address"
             />
           </div>
 
@@ -81,11 +91,13 @@ export default function LoginPage() {
               <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
             </div>
             <input
+              id="password"
+              name="password"
               type={showPassword ? "text" : "password"}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-14 pr-12 py-4 bg-[#f0f4f8] rounded-2xl border border-white/50 text-slate-900 outline-none shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] focus:shadow-[inset_1px_1px_3px_#d1d9e6,inset_-1px_-1px_3px_#ffffff] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-slate-400"
+              className="w-full pl-14 pr-12 py-4 bg-[#f0f4f8] dark:bg-slate-800 rounded-2xl border border-white/50 dark:border-slate-700 text-slate-900 dark:text-white outline-none shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] dark:shadow-[inset_2px_2px_5px_#020617,inset_-2px_-2px_5px_#1e293b] focus:shadow-[inset_1px_1px_3px_#d1d9e6,inset_-1px_-1px_3px_#ffffff] dark:focus:shadow-[inset_1px_1px_3px_#020617,inset_-1px_-1px_3px_#1e293b] focus:ring-2 focus:ring-indigo-500/20 transition-all placeholder:text-slate-400"
               placeholder="Password"
             />
             <button
@@ -100,10 +112,10 @@ export default function LoginPage() {
           {/* Remember & Forgot */}
           <div className="flex items-center justify-between px-2">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="w-5 h-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 bg-[#f0f4f8] shadow-inner" />
-              <span className="text-sm font-medium text-slate-600">Remember Me</span>
+              <input type="checkbox" className="w-5 h-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 bg-[#f0f4f8] dark:bg-slate-800 shadow-inner" />
+              <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Remember Me</span>
             </label>
-            <Link href="/auth/forgot-password" className="text-sm font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+            <Link href="/auth/forgot-password" className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors">
               Forgot Password?
             </Link>
           </div>
@@ -128,16 +140,16 @@ export default function LoginPage() {
         </form>
 
         {/* Footer */}
-        <p className="text-center text-sm text-slate-500 mt-8">
+        <p className="text-center text-sm text-slate-500 dark:text-slate-400 mt-8">
           Don't have an account?{" "}
-          <Link href="/auth/sign-up" className="font-bold text-indigo-600 hover:underline">
+          <Link href="/auth/sign-up" className="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
             Sign up
           </Link>
         </p>
 
         {/* Decorative Text */}
-        <div className="mt-12 text-center">
-          <p className="text-xs tracking-widest text-slate-400 font-semibold uppercase">
+        <div className="mt-8 text-center">
+          <p className="text-xs tracking-widest text-slate-400 dark:text-slate-500 font-semibold uppercase">
             Buy • Sell • Connect Together
           </p>
         </div>
