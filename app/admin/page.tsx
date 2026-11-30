@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { CheckCircle2, Trash2, ShieldAlert, Store, Users, Package, MessageCircle } from "lucide-react";
 import Greeting from "@/components/Greeting";
+import WhatsAppGroup from "@/components/WhatsAppGroup";
 
 const ADMIN_EMAIL = "sampsonantwi96@gmail.com"; 
 
@@ -238,6 +239,9 @@ export default async function AdminPage() {
           
         </div>
       </main>
+      
+      {/* WHATSAPP GROUP ADDED HERE */}
+      <WhatsAppGroup />
     </div>
   );
 }

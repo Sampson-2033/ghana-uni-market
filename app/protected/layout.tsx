@@ -1,4 +1,4 @@
-import SupportWidget from "@/components/SupportWidget";
+import WhatsAppGroup from "@/components/WhatsAppGroup";
 
 export default function ProtectedLayout({
   children,
@@ -6,9 +6,9 @@ export default function ProtectedLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen relative transition-colors">
+    <div className="min-h-screen bg-[#f4f7fb] dark:bg-slate-950 transition-colors relative">
       {children}
-      <SupportWidget />
+      <WhatsAppGroup />
     </div>
   );
 }

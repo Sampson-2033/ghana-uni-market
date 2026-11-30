@@ -1,7 +1,6 @@
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "sonner";
-import WhatsAppGroup from "@/components/WhatsAppGroup";
 
 export default function RootLayout({
   children,
@@ -17,10 +16,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
-                    {children}
-          
-          <WhatsAppGroup /> {/* <-- ADD THIS LINE */}
-          
+          {children}
           <Toaster richColors position="top-center" />
         </ThemeProvider>
       </body>
