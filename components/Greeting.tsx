@@ -57,7 +57,7 @@ export default function Greeting() {
   return (
     <div className="mb-8">
       <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-        {greeting}, <span className="text-indigo-600 dark:text-indigo-400">{firstName}</span>! 👋
+        {greeting}, <span className="text-indigo-600 dark:text-indigo-400">{firstName}</span>
       </h2>
       
       <div className="flex items-center gap-2 mt-2 text-sm font-medium text-slate-500 dark:text-slate-400">
