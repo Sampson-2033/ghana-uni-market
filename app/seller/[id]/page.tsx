@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
-import { MapPin, Calendar } from "lucide-react";
+import { MapPin, Calendar, Star } from "lucide-react";
 import { redirect } from "next/navigation";
 import VerifiedBadge from "@/components/VerifiedBadge";
 
@@ -32,6 +32,21 @@ async function SellerData({ id }: { id: string }) {
     .eq("seller_id", id)
     .order("created_at", { ascending: false });
 
+  // 3. Fetch reviews for this seller
+  const { data: reviews } = await supabase
+    .from("reviews")
+    .select(`*, profiles!reviews_reviewer_id_fkey(full_name, avatar_url)`)
+    .eq("seller_id", id)
+    .order("created_at", { ascending: false });
+
+  // 4. Calculate average rating
+  const averageRating = reviews && reviews.length > 0 
+    ? (reviews.reduce((acc, curr) => acc + curr.rating, 0) / reviews.length).toFixed(1) 
+    : "New";
+
+  // 5. Calculate if they are a Trusted Seller
+  const isTrustedSeller = reviews && reviews.length >= 3 && Number(averageRating) >= 4.0;
+
   return (
     <div className="space-y-8">
       {/* Track the profile view silently in the background */}
@@ -52,17 +67,35 @@ async function SellerData({ id }: { id: string }) {
         <div className="text-center sm:text-left flex-grow">
           <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{seller.full_name}</h1>
           
+          {/* STAR RATING */}
+          <div className="flex items-center justify-center sm:justify-start gap-2 mt-1 mb-2">
+            <div className="flex">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star key={star} className={`w-4 h-4 ${star <= Number(averageRating) ? "fill-amber-400 text-amber-400" : "text-slate-300 dark:text-slate-600"}`} />
+              ))}
+            </div>
+            <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{averageRating} ({reviews?.length || 0} reviews)</span>
+          </div>
+
           <div className="flex flex-wrap justify-center sm:justify-start items-center gap-4 mt-3 text-sm font-semibold text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-500" /> {seller.institution}</span>
             <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-indigo-500" /> Joined {new Date(seller.created_at).toLocaleDateString()}</span>
           </div>
         </div>
 
-        <div>
+        <div className="flex flex-col gap-2 items-center sm:items-end">
           {seller.is_verified ? (
             <VerifiedBadge />
           ) : (
             <span className="text-sm font-bold text-slate-400 dark:text-slate-500 bg-slate-200 dark:bg-slate-800 px-3 py-1 rounded-full">Unverified</span>
+          )}
+          
+          {/* TRUSTED SELLER BADGE */}
+          {isTrustedSeller && (
+            <span className="inline-flex items-center gap-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
+              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+              Trusted Seller
+            </span>
           )}
         </div>
       </div>
@@ -98,7 +131,35 @@ async function SellerData({ id }: { id: string }) {
                   whatsappLink={whatsappLink}
                   sellerPhone={seller.whatsapp_number || ""}
                   createdAt={product.created_at}
+                  trustScore={averageRating}
                 />
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* REVIEWS LIST */}
+      <div className="mt-12">
+        <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-6 tracking-tight">Seller Reviews</h2>
+        {!reviews || reviews.length === 0 ? (
+          <p className="text-slate-500 dark:text-slate-400">No reviews yet.</p>
+        ) : (
+          <div className="space-y-4">
+            {reviews.map((review: any) => {
+              const reviewer = Array.isArray(review.profiles) ? review.profiles[0] : review.profiles;
+              return (
+                <div key={review.id} className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star key={star} className={`w-3 h-3 ${star <= review.rating ? "fill-amber-400 text-amber-400" : "text-slate-300"}`} />
+                      ))}
+                    </div>
+                    <span className="font-bold text-sm text-slate-900 dark:text-white">{reviewer?.full_name || "Student"}</span>
+                  </div>
+                  {review.comment && <p className="text-slate-600 dark:text-slate-400 text-sm">{review.comment}</p>}
+                </div>
               );
             })}
           </div>

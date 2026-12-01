@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import Link from "next/link";
 import { CheckCircle2, Trash2, ShieldAlert, Store, Users, Package, MessageCircle } from "lucide-react";
 import Greeting from "@/components/Greeting";
 import WhatsAppGroup from "@/components/WhatsAppGroup";
@@ -94,7 +95,12 @@ export default async function AdminPage() {
         {/* GREETING ADDED HERE */}
         <Greeting />
 
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-8">Admin Dashboard</h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Admin Dashboard</h1>
+          <Link href="/admin/users" className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md transition-colors">
+            View All Users
+          </Link>
+        </div>
         
         {/* ADMIN SUMMARY CARDS */}
         <div className="grid grid-cols-2 gap-4 mb-10">

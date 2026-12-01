@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag, PlusCircle, UserCircle, List, MessageSquare, MoreVertical, X, Store } from "lucide-react";
+import { ShoppingBag, PlusCircle, UserCircle, List, MessageSquare, MoreVertical, X, Store, Heart } from "lucide-react";
 import LogoutButton from "./LogoutButton";
 import ThemeToggle from "./ThemeToggle";
-import BackButton from "./BackButton"; // <-- Imported BackButton
+import BackButton from "./BackButton";
+import NotificationBell from "./NotificationBell"; // <-- Imported NotificationBell
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -52,6 +53,14 @@ export default function Navbar() {
             <List className="w-4 h-4" /><span>My Listings</span>
           </Link>
           
+          {/* WISHLIST LINK */}
+          <Link href="/protected/wishlist" className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-red-500 dark:hover:text-red-400 transition-colors px-2 py-2">
+            <Heart className="w-4 h-4" /><span>Saved</span>
+          </Link>
+
+          {/* NOTIFICATION BELL */}
+          <NotificationBell />
+
           <Link href="/protected/inbox" className="relative flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors px-2 py-2">
             <div className="relative">
               <MessageSquare className="w-4 h-4" />
@@ -81,6 +90,7 @@ export default function Navbar() {
 
         {/* MOBILE MENU BUTTONS (Right Side) */}
         <div className="flex md:hidden items-center gap-3">
+          <NotificationBell />
           <Link href="/protected/profile" className="flex items-center justify-center w-9 h-9 rounded-full overflow-hidden border-2 border-white/50 dark:border-slate-700 shadow-sm hover:border-indigo-500 transition-all">
             {avatarUrl ? <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" /> : <UserCircle className="w-6 h-6 text-slate-500 dark:text-slate-400" />}
           </Link>
@@ -95,10 +105,20 @@ export default function Navbar() {
             <Link href="/protected/my-listings" className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-slate-700 dark:text-slate-200" onClick={() => setIsMobileMenuOpen(false)}>
               <List className="w-5 h-5 text-indigo-500" /> My Listings
             </Link>
+            
+            <Link href="/protected/wishlist" className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-slate-700 dark:text-slate-200" onClick={() => setIsMobileMenuOpen(false)}>
+              <Heart className="w-5 h-5 text-red-500" /> Saved Items
+            </Link>
+
+            <Link href="/protected/notifications" className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-slate-700 dark:text-slate-200" onClick={() => setIsMobileMenuOpen(false)}>
+              <span className="w-5 h-5 flex items-center justify-center text-indigo-500">🔔</span> Notifications
+            </Link>
+
             <Link href="/protected/inbox" className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-slate-700 dark:text-slate-200" onClick={() => setIsMobileMenuOpen(false)}>
               <MessageSquare className="w-5 h-5 text-indigo-500" /> Inbox
               {unreadCount > 0 && <span className="ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{unreadCount}</span>}
             </Link>
+            
             {role === 'seller' ? (
               <Link href="/protected/upload" className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800 text-indigo-600 dark:text-indigo-400 font-bold" onClick={() => setIsMobileMenuOpen(false)}>
                 <PlusCircle className="w-5 h-5" /> Sell Item

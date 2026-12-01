@@ -10,8 +10,10 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import ReportButton from "@/components/ReportButton";
 import ImageGallery from "@/components/ImageGallery";
 import MarkAsSoldButton from "@/components/MarkAsSoldButton";
+import MarkAsReceivedButton from "@/components/MarkAsReceivedButton"; // <-- Imported
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import ReviewForm from "@/components/ReviewForm";
 
 async function ProductData({ id, chatWith }: { id: string, chatWith?: string }) {
   const supabase = await createClient();
@@ -101,11 +103,17 @@ async function ProductData({ id, chatWith }: { id: string, chatWith?: string }) 
                 <ProductChat productId={product.id} sellerId={product.seller_id} currentUserId={user.id} buyerId={chatWith} />
               </>
             ) : product.is_sold ? (
-              <div className="w-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium py-3 rounded-lg text-center">This item has already been sold.</div>
+              <div className="w-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium py-3 rounded-lg text-center">
+                This item has already been sold.
+              </div>
             ) : (
               <>
                 <WhatsAppButton whatsappLink={whatsappLink} sellerPhone={seller?.whatsapp_number || ""} productTitle={product.title} />
                 <ProductChat productId={product.id} sellerId={product.seller_id} currentUserId={user.id} buyerId={chatWith} />
+                
+                {/* MARK AS RECEIVED BUTTON */}
+                <MarkAsReceivedButton productId={product.id} />
+
                 <div className="bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs p-3 rounded-lg flex items-start gap-2 border border-amber-200 dark:border-amber-900/50">
                   <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <p>Meet in a public place on campus, inspect items before paying, and never send money to someone you haven't met.</p>
@@ -116,6 +124,16 @@ async function ProductData({ id, chatWith }: { id: string, chatWith?: string }) 
           </div>
         </div>
       </div>
+      
+      {/* REVIEW FORM - Only shows if sold */}
+      <div className="px-4 pb-8 md:px-8 border-t border-slate-200 dark:border-slate-700 mt-6 pt-6">
+        {product.is_sold ? (
+          <ReviewForm productId={product.id} sellerId={product.seller_id} currentUserId={user.id} />
+        ) : (
+          <p className="text-center text-slate-500 text-sm">You can leave a review once you have received the item.</p>
+        )}
+      </div>
+
     </div>
   );
 }
