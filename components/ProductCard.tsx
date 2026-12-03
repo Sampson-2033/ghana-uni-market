@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MapPin } from "lucide-react";
 import VerifiedBadge from "./VerifiedBadge";
 import BuyButton from "./BuyButton";
-import WishlistButton from "./WishlistButton"; // <-- Imported Wishlist
+import WishlistButton from "./WishlistButton";
 
 interface ProductProps {
   id: string;
@@ -18,9 +18,10 @@ interface ProductProps {
   whatsappLink?: string;
   sellerPhone?: string;
   createdAt?: string;
+  originalPrice?: number; // <-- Add this
 }
 
-export default function ProductCard({ id, title, price, institution, imageUrl, isVerified, isSold, whatsappLink, sellerPhone, createdAt }: ProductProps) {
+export default function ProductCard({ id, title, price, institution, imageUrl, isVerified, isSold, whatsappLink, sellerPhone, createdAt, originalPrice }: ProductProps) {
   const router = useRouter();
   const isNew = createdAt ? (new Date().getTime() - new Date(createdAt).getTime()) < (3 * 24 * 60 * 60 * 1000) : false;
 
@@ -35,7 +36,6 @@ export default function ProductCard({ id, title, price, institution, imageUrl, i
       
       <div className="aspect-square bg-slate-100 dark:bg-slate-950 relative overflow-hidden m-1.5 md:m-2 rounded-xl md:rounded-[1.5rem]">
         
-        {/* WISHLIST BUTTON ADDED HERE */}
         <WishlistButton productId={id} />
 
         {isNew && !isSold && <span className="absolute top-2 left-2 md:top-3 md:left-3 bg-amber-400 text-amber-950 text-[10px] md:text-xs font-extrabold px-1.5 py-0.5 md:px-2.5 md:py-1 rounded-md z-20 shadow-md tracking-wide">NEW</span>}
@@ -45,7 +45,23 @@ export default function ProductCard({ id, title, price, institution, imageUrl, i
       
       <div className="px-3 pb-3 pt-1 md:px-4 md:pb-5 md:pt-2 flex flex-col flex-grow">
         <h3 className="font-extrabold text-sm md:text-lg text-slate-900 dark:text-white truncate tracking-tight">{title}</h3>
-        <p className="text-base md:text-xl font-extrabold text-amber-500 mt-0.5 md:mt-1">GH₵ {price.toFixed(2)}</p>
+        
+        {/* DISCOUNT PRICE LOGIC */}
+        <div className="flex items-center gap-2 mt-0.5 md:mt-1 flex-wrap">
+          <p className="text-base md:text-xl font-extrabold text-amber-500">
+            GH₵ {price.toFixed(2)}
+          </p>
+          {originalPrice && originalPrice > price && (
+            <>
+              <p className="text-xs md:text-sm font-bold text-slate-400 line-through">
+                GH₵ {originalPrice.toFixed(2)}
+              </p>
+              <span className="bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 text-[10px] font-bold px-1.5 py-0.5 rounded-md">
+                {Math.round(((originalPrice - price) / originalPrice) * 100)}% OFF
+              </span>
+            </>
+          )}
+        </div>
         
         <div className="mt-1.5 md:mt-3 flex flex-col gap-1 md:gap-2 mb-2 md:mb-4">
           <div className="flex items-center gap-1 text-[10px] md:text-xs font-bold text-slate-500 dark:text-slate-400">

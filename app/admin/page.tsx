@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Link from "next/link";
-import { CheckCircle2, Trash2, ShieldAlert, Store, Users, Package, MessageCircle } from "lucide-react";
+import { CheckCircle2, Trash2, ShieldAlert, Store, Users, Package, MessageCircle, Activity } from "lucide-react";
 import Greeting from "@/components/Greeting";
 import WhatsAppGroup from "@/components/WhatsAppGroup";
 
@@ -23,7 +23,7 @@ export default async function AdminPage() {
     .select("*")
     .eq("is_verified", false);
 
-  // 2. Fetch scam reports (Fixed the syntax here)
+  // 2. Fetch scam reports
   const { data: reports } = await supabase
     .from("reports")
     .select("*, products ( title, id )");
@@ -46,9 +46,27 @@ export default async function AdminPage() {
     .from("profiles")
     .select("*", { count: 'exact', head: true });
 
-  const { count: totalProducts } = await supabase
+  const { count: activeProducts } = await supabase
     .from("products")
-    .select("*", { count: 'exact', head: true });
+    .select("*", { count: 'exact', head: true })
+    .eq("is_sold", false);
+
+  const { count: soldProducts } = await supabase
+    .from("products")
+    .select("*", { count: 'exact', head: true })
+    .eq("is_sold", true);
+    
+  const { count: pendingVerifications } = await supabase
+    .from("profiles")
+    .select("*", { count: 'exact', head: true })
+    .eq("is_verified", false);
+
+  // 6. Fetch the 5 most recent products
+  const { data: recentProducts } = await supabase
+    .from("products")
+    .select(`*, profiles!products_seller_id_fkey(full_name)`)
+    .order("created_at", { ascending: false })
+    .limit(5);
 
   // Server Actions
   async function verifyStudent(formData: FormData) {
@@ -92,7 +110,6 @@ export default async function AdminPage() {
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-8">
         
-        {/* GREETING ADDED HERE */}
         <Greeting />
 
         <div className="flex justify-between items-center mb-8">
@@ -103,25 +120,37 @@ export default async function AdminPage() {
         </div>
         
         {/* ADMIN SUMMARY CARDS */}
-        <div className="grid grid-cols-2 gap-4 mb-10">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
-            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full text-blue-600 dark:text-blue-400">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center">
+            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full text-blue-600 dark:text-blue-400 mb-3">
               <Users className="w-6 h-6" />
             </div>
-            <div>
-              <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Total Users</p>
-              <p className="text-3xl font-bold text-slate-900 dark:text-white">{totalUsers || 0}</p>
-            </div>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white">{totalUsers || 0}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">Total Users</p>
           </div>
           
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center gap-4">
-            <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded-full text-green-600 dark:text-green-400">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center">
+            <div className="bg-green-100 dark:bg-green-900/30 p-3 rounded-full text-green-600 dark:text-green-400 mb-3">
               <Package className="w-6 h-6" />
             </div>
-            <div>
-              <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Total Products</p>
-              <p className="text-3xl font-bold text-slate-900 dark:text-white">{totalProducts || 0}</p>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white">{activeProducts || 0}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">Active Listings</p>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center">
+            <div className="bg-purple-100 dark:bg-purple-900/30 p-3 rounded-full text-purple-600 dark:text-purple-400 mb-3">
+              <CheckCircle2 className="w-6 h-6" />
             </div>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white">{soldProducts || 0}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">Items Sold</p>
+          </div>
+
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center">
+            <div className="bg-amber-100 dark:bg-amber-900/30 p-3 rounded-full text-amber-600 dark:text-amber-400 mb-3">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <p className="text-3xl font-bold text-slate-900 dark:text-white">{pendingVerifications || 0}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">Pending Verifications</p>
           </div>
         </div>
 
@@ -242,11 +271,40 @@ export default async function AdminPage() {
               </div>
             )}
           </section>
+
+          {/* SECTION 5: RECENT ACTIVITY */}
+          <section>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <Activity className="w-6 h-6" /> Recently Posted Items
+            </h2>
+            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+              {!recentProducts || recentProducts.length === 0 ? (
+                <p className="p-4 text-slate-500">No recent activity.</p>
+              ) : (
+                <div className="divide-y divide-slate-200 dark:divide-slate-700">
+                  {recentProducts.map((p) => {
+                    const seller: any = Array.isArray(p.profiles) ? p.profiles[0] : p.profiles;
+                    return (
+                      <div key={p.id} className="p-4 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <img src={p.image_url} className="w-10 h-10 rounded-lg object-cover" />
+                          <div>
+                            <p className="font-bold text-slate-900 dark:text-white text-sm">{p.title}</p>
+                            <p className="text-xs text-slate-500">By {seller?.full_name || "Unknown"}</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold text-slate-400">{new Date(p.created_at).toLocaleDateString()}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
           
         </div>
       </main>
       
-      {/* WHATSAPP GROUP ADDED HERE */}
       <WhatsAppGroup />
     </div>
   );
