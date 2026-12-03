@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Search, SlidersHorizontal } from "lucide-react";
 import Greeting from "../../components/Greeting";
+import TopSellers from "../../components/TopSellers";
 
-// We add 'sort' and 'maxPrice' to the searchParams
 async function ProductList({ searchParams }: { searchParams: Promise<{ q?: string, category?: string, sort?: string, maxPrice?: string }> }) {
   const supabase = await createClient();
   const params = await searchParams;
@@ -22,6 +22,7 @@ async function ProductList({ searchParams }: { searchParams: Promise<{ q?: strin
       id,
       title,
       price,
+      original_price,
       image_url,
       is_sold,
       category,
@@ -33,28 +34,22 @@ async function ProductList({ searchParams }: { searchParams: Promise<{ q?: strin
       )
     `);
 
-  // 1. Search Filter
   if (searchQuery) {
     query = query.ilike("title", `%${searchQuery}%`);
   }
-  
-  // 2. Category Filter
   if (categoryQuery && categoryQuery !== "All") {
     query = query.eq("category", categoryQuery);
   }
-
-  // 3. Max Price Filter
   if (maxPriceQuery) {
     query = query.lte("price", parseFloat(maxPriceQuery));
   }
 
-  // 4. Sorting Logic
   if (sortQuery === "price_low") {
     query = query.order("price", { ascending: true });
   } else if (sortQuery === "price_high") {
     query = query.order("price", { ascending: false });
   } else {
-    query = query.order("created_at", { ascending: false }); // Default: Newest
+    query = query.order("created_at", { ascending: false });
   }
 
   const { data: products, error } = await query;
@@ -92,6 +87,7 @@ async function ProductList({ searchParams }: { searchParams: Promise<{ q?: strin
             id={product.id} 
             title={product.title} 
             price={product.price} 
+            originalPrice={product.original_price || undefined} // <-- Pass original price
             institution={profile?.institution || "Unknown"} 
             imageUrl={product.image_url || undefined}
             isVerified={profile?.is_verified || false}
@@ -113,6 +109,7 @@ export default function ProtectedPage({ searchParams }: { searchParams: Promise<
       <main className="max-w-6xl mx-auto px-4 py-8">
         
         <Greeting />
+        <TopSellers />
         <RecentlyViewed />
 
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
@@ -121,7 +118,6 @@ export default function ProtectedPage({ searchParams }: { searchParams: Promise<
             <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium">Find items from verified students across Ghana.</p>
           </div>
           
-          {/* SEARCH BAR */}
           <form className="relative w-full md:w-96">
             <input 
               type="text" 
@@ -135,7 +131,6 @@ export default function ProtectedPage({ searchParams }: { searchParams: Promise<
 
         <div className="flex flex-col lg:flex-row gap-4 mb-8 justify-between items-start lg:items-center">
           
-          {/* CATEGORY PILLS */}
           <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-hide w-full lg:w-auto">
             {["All", "Electronics", "Books", "Fashion", "Hostel", "Other"].map((cat) => (
               <Link 
@@ -148,7 +143,6 @@ export default function ProtectedPage({ searchParams }: { searchParams: Promise<
             ))}
           </div>
 
-          {/* ADVANCED FILTERS (Sort & Max Price) */}
           <form className="flex items-center gap-2 w-full lg:w-auto bg-white dark:bg-slate-800 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
             <SlidersHorizontal className="w-4 h-4 text-slate-400 ml-2" />
             

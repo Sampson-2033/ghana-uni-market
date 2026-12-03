@@ -9,6 +9,7 @@ import AvatarUploader from "@/components/AvatarUploader";
 import EditProfileForm from "@/components/EditProfileForm";
 import EditWhatsApp from "@/components/EditWhatsApp";
 import TrackProfileView from "@/components/TrackProfileView";
+import DeleteAccount from "@/components/DeleteAccount"; // <-- Imported
 
 async function ProfileData() {
   const supabase = await createClient();
@@ -97,6 +98,15 @@ async function ProfileData() {
               </div>
             )}
           </div>
+
+          {/* DANGER ZONE - DELETE ACCOUNT */}
+          <div className="mt-8 border-t border-red-200 dark:border-red-900/50 pt-6">
+            <h3 className="font-extrabold text-lg text-red-600 dark:text-red-400 mb-4 flex items-center gap-2">
+              Danger Zone
+            </h3>
+            <DeleteAccount />
+          </div>
+
         </div>
       </div>
     </>
