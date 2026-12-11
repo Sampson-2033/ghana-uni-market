@@ -30,7 +30,7 @@ export default function AiAssistant() {
   return (
     <>
       {/* Floating Button */}
-      <button
+            <button
         onClick={() => setIsOpen(true)}
         className="fixed bottom-44 right-6 z-40 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white p-4 rounded-full shadow-[0_0_20px_rgba(124,58,237,0.4)] transition-transform hover:scale-105"
       >
