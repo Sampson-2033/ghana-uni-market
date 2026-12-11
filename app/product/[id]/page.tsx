@@ -10,10 +10,11 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import ReportButton from "@/components/ReportButton";
 import ImageGallery from "@/components/ImageGallery";
 import MarkAsSoldButton from "@/components/MarkAsSoldButton";
-import MarkAsReceivedButton from "@/components/MarkAsReceivedButton"; // <-- Imported
+import MarkAsReceivedButton from "@/components/MarkAsReceivedButton";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import ReviewForm from "@/components/ReviewForm";
+import ShareButton from "@/components/ShareButton"; // <-- Imported
 
 async function ProductData({ id, chatWith }: { id: string, chatWith?: string }) {
   const supabase = await createClient();
@@ -65,7 +66,7 @@ async function ProductData({ id, chatWith }: { id: string, chatWith?: string }) 
           <p className="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">GH₵ {product.price.toFixed(2)}</p>
           
           <div className="mt-4 flex flex-col gap-2 border-b border-slate-200 dark:border-slate-700 pb-4">
-            <Link href={`/seller/${product.seller_id}`} className="flex items-center justify-between w-full p-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all group">
+            <Link href={`/user/${product.seller_id}`} className="flex items-center justify-between w-full p-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all group">
               <div className="flex items-center gap-3 text-blue-600 dark:text-blue-400 font-bold">
                 <div className="bg-blue-100 dark:bg-blue-900/50 p-2 rounded-full">
                   <MapPin className="w-5 h-5" />
@@ -111,13 +112,16 @@ async function ProductData({ id, chatWith }: { id: string, chatWith?: string }) 
                 <WhatsAppButton whatsappLink={whatsappLink} sellerPhone={seller?.whatsapp_number || ""} productTitle={product.title} />
                 <ProductChat productId={product.id} sellerId={product.seller_id} currentUserId={user.id} buyerId={chatWith} />
                 
-                {/* MARK AS RECEIVED BUTTON */}
                 <MarkAsReceivedButton productId={product.id} />
 
                 <div className="bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs p-3 rounded-lg flex items-start gap-2 border border-amber-200 dark:border-amber-900/50">
                   <ShieldAlert className="w-4 h-4 flex-shrink-0 mt-0.5" />
                   <p>Meet in a public place on campus, inspect items before paying, and never send money to someone you haven't met.</p>
                 </div>
+
+                {/* SHARE BUTTON ADDED HERE */}
+                <ShareButton productTitle={product.title} productId={product.id} />
+
                 <ReportButton productId={product.id} />
               </>
             )}

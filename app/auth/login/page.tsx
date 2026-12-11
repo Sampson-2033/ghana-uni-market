@@ -30,14 +30,12 @@ export default function LoginPage() {
     } else {
       toast.success("Welcome back!");
       
-      // If the email is the admin's email, go to the admin dashboard
+      // Force a hard redirect for mobile browsers
       if (email === "sampsonantwi96@gmail.com") {
-        router.push("/admin");
+        window.location.href = "/admin";
       } else {
-        router.push("/protected");
+        window.location.href = "/protected";
       }
-      
-      router.refresh();
     }
   };
 

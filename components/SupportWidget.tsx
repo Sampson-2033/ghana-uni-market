@@ -42,9 +42,9 @@ export default function SupportWidget() {
   return (
     <>
       {/* Floating Action Button */}
-      <button
+            <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 bg-[#f0f4f8] text-slate-700 p-4 rounded-full shadow-[8px_8px_16px_#d1d9e6,-8px_-8px_16px_#ffffff] hover:shadow-[inset_2px_2px_5px_#d1d9e6,inset_-2px_-2px_5px_#ffffff] transition-all duration-300 group"
+        className="fixed bottom-24 left-6 z-40 bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-full shadow-lg transition-transform hover:scale-105"
       >
         <HeadphonesIcon className="w-7 h-7 group-hover:text-indigo-600 transition-colors" />
       </button>

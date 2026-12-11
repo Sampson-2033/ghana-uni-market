@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Allow your phone to load Next.js dev assets
-  allowedDevOrigins: ['10.128.38.134'],
+  allowedDevOrigins: ['10.122.237.228', 'localhost'], // <-- Add your phone's IP here
   experimental: {
     instantInsights: {
       validationLevel: 'manual-warning',
